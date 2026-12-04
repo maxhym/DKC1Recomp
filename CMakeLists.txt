@@ -44,6 +44,27 @@ if(WIN32)
         DEPENDS scripts/generate_windows_shaders.py runner/macos_graphics.metal VERBATIM)
 endif()
 
+# The macOS host links SDL2. Without a system SDL2 (Homebrew), fetch the same
+# pinned source as the Windows build (as DKC3Recomp's macOS build does).
+option(DKC1_FETCH_SDL2
+    "macOS: fetch the pinned SDL2 source when no system package is available" ON)
+if(APPLE)
+    find_package(SDL2 QUIET)
+    if(NOT SDL2_FOUND AND DKC1_FETCH_SDL2)
+        # SDL enables Objective-C in its own directory; enable it here first
+        # or the host's .m sources lose the language's rules at generation.
+        enable_language(OBJC)
+        include(FetchContent)
+        set(SDL_TEST OFF CACHE BOOL "" FORCE)
+        set(SDL2_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
+        # OVERRIDE_FIND_PACKAGE lets the runner's find_package(SDL2) succeed.
+        FetchContent_Declare(SDL2 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+            GIT_TAG c98c4fbff6d8f3016a3ce6685bf8f43433c3efcc
+            OVERRIDE_FIND_PACKAGE)
+        FetchContent_MakeAvailable(SDL2)
+    endif()
+endif()
+
 if(NOT DEFINED SNESRECOMP_ROOT)
     set(SNESRECOMP_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/snesrecomp)
 endif()

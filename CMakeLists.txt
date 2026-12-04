@@ -51,6 +51,9 @@ option(DKC1_FETCH_SDL2
 if(APPLE)
     find_package(SDL2 QUIET)
     if(NOT SDL2_FOUND AND DKC1_FETCH_SDL2)
+        # SDL enables Objective-C in its own directory; enable it here first
+        # or the host's .m sources lose the language's rules at generation.
+        enable_language(OBJC)
         include(FetchContent)
         set(SDL_TEST OFF CACHE BOOL "" FORCE)
         set(SDL2_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
